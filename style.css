@@ -1,0 +1,140 @@
+:root {
+    --transition-base: 0.3s ease;
+}
+
+/* Налаштування для темної теми */
+[data-bs-theme="dark"] {
+    --bg-gradient: linear-gradient(135deg, #0a0a0b 0%, #161618 100%);
+    --card-bg: rgba(255, 255, 255, 0.04);
+    --border-color: rgba(255, 255, 255, 0.08);
+    --glass-blur: blur(15px) saturate(160%);
+}
+
+/* Темна тема */
+[data-bs-theme="dark"] body { 
+    background: var(--bg-gradient); 
+    color: #ffffff; 
+}
+
+[data-bs-theme="dark"] .card,
+[data-bs-theme="dark"] .analytics-card { 
+    background: var(--card-bg) !important; 
+    backdrop-filter: var(--glass-blur); 
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border-color) !important; 
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Світла тема */
+body:not([data-bs-theme="dark"]) { 
+    background: #f4f7f9; 
+    color: #212529; 
+}
+
+body:not([data-bs-theme="dark"]) .card, 
+body:not([data-bs-theme="dark"]) .analytics-card { 
+    background: #ffffff !important; 
+    border: 1px solid rgba(0,0,0,0.05) !important; 
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05) !important;
+}
+
+body:not([data-bs-theme="dark"]) .analytics-card .card-body,
+body:not([data-bs-theme="dark"]) .analytics-card .card-title { 
+    color: #212529 !important; 
+}
+
+body:not([data-bs-theme="dark"]) .analytics-card h5 { 
+    border-color: #dee2e6 !important; 
+}
+
+/* Базові стилі */
+body {
+    transition: background-color var(--transition-base), color var(--transition-base);
+    min-height: 100vh;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+/* Загальні налаштування карток */
+.card {
+    border-radius: 20px !important;
+    position: relative;
+    overflow: hidden;
+    transition: transform var(--transition-base);
+}
+
+.analytics-card {
+    border: none !important;
+    transition: all var(--transition-base);
+}
+
+.analytics-card .card-title {
+    color: inherit !important;
+}
+
+/* Кольорові індикатори (підкреслення) */
+.card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    z-index: 10;
+}
+
+.card.border-success::before { background-color: #198754 !important; }
+.card.border-warning::before { background-color: #ffc107 !important; }
+.card.border-danger::before  { background-color: #dc3545 !important; }
+
+/* Кнопки */
+#autoBtn, [data-bs-target="#historyModal"], .btn-outline-info {
+    border-width: 2px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.5px;
+}
+
+.btn-outline-info {
+    color: #0891b2 !important; 
+    border-color: #0891b2 !important;
+}
+
+.btn-outline-info:hover {
+    background-color: #0891b2 !important;
+    color: #ffffff !important;
+}
+
+/* Шкала заряду */
+#bar-charge {
+    background: linear-gradient(90deg, #198754 0%, #20c997 100%) !important;
+    box-shadow: 0 0 10px rgba(25, 135, 84, 0.4);
+    transition: width 0.5s ease-in-out;
+    position: relative;
+}
+
+#bar-charge::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(
+        rgba(255, 255, 255, 0.2) 0%, 
+        rgba(255, 255, 255, 0) 50%, 
+        rgba(0, 0, 0, 0.1) 100%
+    );
+}
+
+/* Контейнер графіка */
+canvas#bessChart {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+@media (max-width: 576px) {
+    .navbar-brand {
+        font-size: 1rem !important; 
+        white-space: normal; 
+    }
+    .card-body {
+        padding: 1rem !important;
+    }
+    .display-6 {
+        font-size: 1.8rem; 
+    }
+}

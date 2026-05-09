@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Моніторинг Енергонакопичувальної підстанції</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <header class="navbar navbar-dark bg-dark shadow-sm py-3">
+        <div class="container">
+            <span class="navbar-brand mb-0 h1 text-uppercase fw-bold">Енергонакопичувальна підстанція</span>
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <div id="clock" class="text-light fw-bold small px-3 py-1 rounded-pill border border-secondary">--:--:--</div>
+                <button onclick="toggleTheme()" class="btn btn-sm btn-outline-light" id="themeBtn">
+                    <i class="bi bi-moon-stars-fill"></i>
+                </button>
+                <button class="btn btn-sm btn-primary d-flex align-items-center fw-bold" data-bs-toggle="modal" data-bs-target="#settingsModal">
+                    <i class="bi bi-gear-fill me-2"></i> НАЛАШТУВАННЯ
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container my-4 flex-grow-1">
+        <section class="mb-4 p-3 bg-body-tertiary border rounded d-flex flex-column flex-sm-row gap-2 shadow-sm align-items-center">
+            <button onclick="manualUpdate()" class="btn btn-primary fw-bold">Оновити дані</button>
+            <button id="autoBtn" onclick="toggleAutoUpdate()" class="btn btn-outline-success fw-bold">Автооновлення: ВИМК</button>
+            <button class="btn btn-outline-info fw-bold" data-bs-toggle="modal" data-bs-target="#historyModal">Журнал подій</button>
+            <button onclick="clearHistory()" class="btn btn-link btn-sm text-danger text-center">Очистити історію</button>
+        </section>
+
+        <section class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 shadow-sm" id="card-charge">
+                    <div class="card-body text-center">
+                        <h6 class="text-muted small fw-bold text-uppercase">Заряд (SoC)</h6>
+                        <h2 id="val-charge" class="display-6 fw-bold">--%</h2>
+                        <div class="progress mt-2" style="height: 8px;">
+                            <div id="bar-charge" class="progress-bar" role="progressbar"></div>
+                        </div>
+                        <small id="status-charge" class="d-block mt-2 badge rounded-pill bg-light text-dark border">Статус: --</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 shadow-sm" id="card-current">
+                    <div class="card-body text-center">
+                        <h6 class="text-muted small fw-bold text-uppercase">Струм</h6>
+                        <h2 id="val-current" class="display-6 fw-bold">-- А</h2>
+                        <span class="badge mb-1" id="mode-badge">Режим: --</span>
+                        <small id="status-current" class="d-block mt-1 badge rounded-pill bg-light text-dark border">Статус: --</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 shadow-sm" id="card-voltage">
+                    <div class="card-body text-center">
+                        <h6 class="text-muted small fw-bold text-uppercase">Напруга</h6>
+                        <h2 id="val-voltage" class="display-6 fw-bold">-- В</h2>
+                        <div class="mt-4"></div>
+                        <small id="status-voltage" class="d-block mt-2 badge rounded-pill bg-light text-dark border">Статус: --</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 shadow-sm" id="card-temp">
+                    <div class="card-body text-center">
+                        <h6 class="text-muted small fw-bold text-uppercase">Температура</h6>
+                        <h2 id="val-temp" class="display-6 fw-bold">-- °C</h2>
+                        <div class="mt-4"></div>
+                        <small id="status-temp" class="d-block mt-2 badge rounded-pill bg-light text-dark border">Статус: --</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="row mt-4 g-4">
+            <div class="col-lg-8">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">Історія заряду батареї</h5>
+                        <div style="height: 350px;"><canvas id="bessChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card shadow-sm h-100 analytics-card">
+                    <div class="card-body p-4">
+                        <h5 class="card-title border-bottom pb-3 fw-bold">Аналітика об'єкта</h5>
+                        <div class="mt-4">
+                            <p class="mb-3 d-flex justify-content-between border-bottom pb-2">Прогноз розряду: <span id="time-left" class="fw-bold">--</span></p>
+                            <p class="mb-3 d-flex justify-content-between border-bottom pb-2">Кількість циклів: <span id="cycle-count" class="fw-bold">--</span></p>
+                            <p class="mb-3 d-flex justify-content-between small opacity-75">Останнє оновлення: <span id="last-time">--</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal fade" id="settingsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Налаштування меж системи</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="settingsForm">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="small fw-bold">Заряд (Діапазон 0-100%)</label>
+                            <div class="input-group mt-1">
+                                <span class="input-group-text small">min</span>
+                                <input type="number" id="limit-charge-min" class="form-control" min="0" max="100" value="20">
+                                <span class="input-group-text small">max</span>
+                                <input type="number" id="limit-charge-max" class="form-control" min="0" max="100" value="95">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small fw-bold">Струм (Діапазон -500..500 А)</label>
+                            <div class="input-group mt-1">
+                                <span class="input-group-text small">min</span>
+                                <input type="number" id="limit-current-min" class="form-control" min="-500" max="500" value="-400">
+                                <span class="input-group-text small">max</span>
+                                <input type="number" id="limit-current-max" class="form-control" min="-500" max="500" value="400">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small fw-bold">Напруга (Діапазон 600-850 В)</label>
+                            <div class="input-group mt-1">
+                                <span class="input-group-text small">min</span>
+                                <input type="number" id="limit-voltage-min" class="form-control" min="600" max="850" value="650">
+                                <span class="input-group-text small">max</span>
+                                <input type="number" id="limit-voltage-max" class="form-control" min="600" max="850" value="800">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small fw-bold">Температура (Діапазон 15-45 °C)</label>
+                            <div class="input-group mt-1">
+                                <span class="input-group-text small">min</span>
+                                <input type="number" id="limit-temp-min" class="form-control" min="15" max="45" value="20">
+                                <span class="input-group-text small">max</span>
+                                <input type="number" id="limit-temp-max" class="form-control" min="15" max="45" value="35">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-primary fw-bold px-4" onclick="saveSettings(event)">ЗБЕРЕГТИ ПАРАМЕТРИ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="modal fade" id="historyModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Журнал останніх вимірювань</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive" style="max-height: 400px;">
+                        <table class="table table-hover">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th>Час</th>
+                                    <th>Заряд</th>
+                                    <th>Струм</th>
+                                    <th>Напруга</th>
+                                    <th>Темп.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-auto py-4 bg-dark text-white-50 border-top border-secondary border-4">
+        <div class="container text-center">
+            <h6 class="text-white mb-1">Енергонакопичувальна підстанція</h6>
+            <p class="small mb-0">Система автоматизованого моніторингу v2.5.0</p>
+            <div class="small">© 2026 Об'єкт критичної інфраструктури.</div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
